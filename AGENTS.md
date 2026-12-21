@@ -71,9 +71,10 @@ These come from Garmin's OpenAPI spec (Personal API 1.0.0) and its reference cli
 - Documented max ranges: steps and stress 28 days; hydration, sleep summaries and Body Battery 31 days; v2 daily summaries 1 year (enforced as 365 days, counting both ends).
 - Units: distances in m, durations in s, hydration in ml, stress durations in s. **Body weights are in grams** everywhere (weigh-ins, weight summaries, weight goals). The spec says weigh-ins are kg, but live data checked in Oct 2026 is gram-scale. In weigh-in entries, `date` and `timestampGMT` are epoch ms numbers, although the spec says strings.
 
-## Known Garmin API issues (verified live, Oct 2026)
+## Known Garmin API issues (verified live, Oct–Dec 2026)
 
 - `GET /weight-service/weight/all/{startDate}/{endDate}` answers **400 with body `{}`** to every documented request, including single days with weigh-ins. `garmin_get_weight_entries` still tries it first, then falls back to `weight/range?includeAll=true` and flattens `dailyWeightSummaries[].allWeightMetrics`, which has the same fields. If Garmin fixes the endpoint, the fallback stops being used automatically.
+- `GET /nutrition-service/food/logs/{date}` answers **500 with body `{}`** when nutrition tracking (Garmin Connect+) is not enabled/used on an account (verified Dec 2026). `garmin_get_nutrition_log` maps that specific `500` + `{}` response to `{ noData: true }` while still surfacing genuine `500` errors with other bodies.
 - When the spec and live data disagree, trust live data. Check with `npm run smoke`, and with a throwaway script that prints only types or magnitudes, never values.
 - Personal tier: read-only, pull-only, own data only, not for commercial multi-user apps. No Training API (workout upload) and no webhooks.
 

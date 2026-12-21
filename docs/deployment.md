@@ -240,7 +240,7 @@ Run it locally with `deno run --allow-env --allow-net --allow-read main.ts`, or 
 | `Garmin refused the Personal API key (401 …)` | Key wrong, expired or deleted. Create a new one at [Personal API Token](https://connect.garmin.com/app/settings/personalApiToken) and update `GARMIN_API_KEY`. |
 | HTTP `401 Missing or invalid credentials` | The client isn't sending `Authorization: Bearer <MCP_AUTH_TOKEN>` (or the token differs from the deployed one), or its OAuth sign-in expired. |
 | HTTP `500 Server not configured` | `GARMIN_API_KEY` is missing, or neither `MCP_AUTH_TOKEN` nor `MCP_OAUTH_CLIENT_SECRET` is set (or one is shorter than 24 characters). Fix it and redeploy. |
-| `{"noData": true}` | Nothing recorded for that date, or your device doesn't support the metric (HRV, SpO2, Body Battery…). |
+| `{"noData": true}` | Nothing recorded for that date, or your device/account doesn't support or enable the feature (HRV, SpO2, Body Battery, nutrition/Connect+…). |
 | `This endpoint accepts at most N days` | Split the range. The model usually does this by itself after reading the error. |
 | `too large to return inline` | Use the local server with `GARMIN_DOWNLOAD_DIR`. |
 | `Garmin did not respond within 12 seconds` | Garmin is slow or down. Retry later, or ask for a smaller date range. |

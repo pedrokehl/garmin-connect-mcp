@@ -518,3 +518,35 @@ describe('garmin_get_weight_entries fallback (Garmin weight/all returns 400)', (
     }
   });
 });
+
+describe('garmin_get_nutrition_log (Garmin Connect+ gating)', () => {
+  it('returns noData when Garmin answers 500 with an empty {} body (feature not enabled)', async () => {
+    const { client } = await connect(() => new Response('{}', { status: 500 }));
+    const result = await client.callTool({ name: 'garmin_get_nutrition_log', arguments: { date: '2026-12-20' } });
+    expect(result.isError ?? false).toBe(false);
+    expect(JSON.parse(textOf(result))).toEqual({
+      noData: true,
+      message:
+        'Garmin returned no data for this request: nothing was recorded for these dates, or the feature is not used or not supported by the device.',
+    });
+  });
+
+  it('still surfaces genuine 500 errors with non-empty bodies', async () => {
+    const { client } = await connect(() => new Response('Internal Server Error', { status: 500 }));
+    const result = await client.callTool({ name: 'garmin_get_nutrition_log', arguments: { date: '2026-12-20' } });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toMatch(/Garmin server error \(500/);
+  });
+
+  it('passes through other errors normally', async () => {
+    const { client } = await connect(() => new Response('down', { status: 503 }));
+    const result = await client.callTool({ name: 'garmin_get_nutrition_log', arguments: { date: '2026-10-20' } });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toMatch(/Garmin server error \(503/);
+  });
+
+  it('mentions Garmin Connect+ in the tool description', () => {
+    const description = allTools.find((t) => t.name === 'garmin_get_nutrition_log')!.description;
+    expect(description).toMatch(/Garmin Connect\+/);
+  });
+});
