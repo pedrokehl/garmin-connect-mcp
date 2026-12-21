@@ -109,4 +109,27 @@ export const getFitnessAge = jsonTool({
   }),
 });
 
-export const heartTools = [getHeartRate, getHeartRateZones, getHrv, getHrvSummaries, getBodyBattery, getSpo2, getFitnessAge];
+export const getVo2Max = jsonTool({
+  name: 'garmin_get_vo2_max',
+  title: 'Get daily VO2 Max (date range)',
+  endpoint: 'GET /metrics-service/metrics/maxmet/daily/{startDate}/{endDate}',
+  description:
+    'Get daily VO2 Max / Max MET estimates (mL/kg/min) for an inclusive date range, returning entries for days where an estimate was calculated or updated ' +
+    '(e.g. generic and cycling entries with calendarDate, vo2MaxValue / vo2MaxPreciseValue and fitness level category). ' +
+    'Optionally filter by one or more Garmin FIT SDK sport names (e.g. ["RUNNING", "CYCLING"]). Requires a compatible watch and qualifying activities.',
+  inputSchema: z.object({
+    startDate: startDate(),
+    endDate: endDate(),
+    sport: z
+      .array(z.string())
+      .optional()
+      .describe('Optional sport filter using Garmin FIT SDK sport names (e.g. ["RUNNING", "CYCLING"]). Omit to include all sports.'),
+  }),
+  validate: ({ startDate, endDate }) => checkRange(startDate, endDate),
+  request: ({ startDate, endDate, sport }) => ({
+    path: `/metrics-service/metrics/maxmet/daily/${seg(startDate)}/${seg(endDate)}`,
+    query: { sport },
+  }),
+});
+
+export const heartTools = [getHeartRate, getHeartRateZones, getHrv, getHrvSummaries, getBodyBattery, getSpo2, getFitnessAge, getVo2Max];

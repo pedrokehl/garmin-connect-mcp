@@ -10,8 +10,9 @@ import { safeFilename } from '../src/tools/activities.js';
 import { allTools, runTool } from '../src/tools/index.js';
 import { BASE_URL, json, makeJwt, mockGarmin, type RecordedCall } from './helpers.js';
 
-/** Every operation in Garmin's Personal API OpenAPI spec (v1.0.0). */
+/** Every operation in Garmin's Personal API spec (v1.1.0). */
 const SPEC_ENDPOINTS = [
+  'GET /activity-service/activity/activityTypes/simple',
   'GET /activity-service/activity/{activityId}',
   'GET /activity-service/activity/{activityId}/workouts',
   'GET /activitylist-service/activities/search/activities',
@@ -21,6 +22,7 @@ const SPEC_ENDPOINTS = [
   'GET /goal-service/goal/user/effective/weightgoal/{startDate}/{endDate}',
   'GET /hrv-service/hrv/{calendarDate}',
   'GET /hrv-service/hrv/daily/{fromDate}/{toDate}',
+  'GET /metrics-service/metrics/maxmet/daily/{startDate}/{endDate}',
   'GET /nutrition-service/food/logs/{date}',
   'GET /periodichealth-service/menstrualcycle/summary/{calendarDate}',
   'GET /periodichealth-service/menstrualcycle/dayview/{calendarDate}',
@@ -43,6 +45,7 @@ const SPEC_ENDPOINTS = [
 /** Sample arguments per tool and the URL (path + query) Garmin must receive. */
 const CASES: Record<string, { args: Record<string, unknown>; url: string }> = {
   garmin_get_user_settings: { args: {}, url: '/userprofile-service/userprofile/settings' },
+  garmin_get_activity_types: { args: {}, url: '/activity-service/activity/activityTypes/simple' },
   garmin_search_activities: {
     args: { activityType: 'running', startDate: '2026-10-01', excludedActivitySubType: ['treadmill_running', 'track_running'] },
     url: '/activitylist-service/activities/search/activities?limit=20&startDate=2026-10-01&activityType=running&excludedActivitySubType=treadmill_running&excludedActivitySubType=track_running',
@@ -77,6 +80,10 @@ const CASES: Record<string, { args: Record<string, unknown>; url: string }> = {
   },
   garmin_get_spo2: { args: { calendarDate: '2026-10-20' }, url: '/wellness-service/wellness/daily/spo2acclimation/2026-10-20' },
   garmin_get_fitness_age: { args: { calendarDate: '2026-10-20' }, url: '/fitnessage-service/fitnessage/v2/2026-10-20' },
+  garmin_get_vo2_max: {
+    args: { startDate: '2026-10-01', endDate: '2026-10-20', sport: ['RUNNING', 'CYCLING'] },
+    url: '/metrics-service/metrics/maxmet/daily/2026-10-01/2026-10-20?sport=RUNNING&sport=CYCLING',
+  },
   garmin_get_weight_entries: { args: { startDate: '2026-10-01', endDate: '2026-10-20' }, url: '/weight-service/weight/all/2026-10-01/2026-10-20' },
   garmin_get_weight_summary: {
     args: { startDate: '2026-10-01', endDate: '2026-10-20', includeAll: true },
@@ -147,7 +154,7 @@ describe('tool registry', () => {
     const { client } = await connect(() => json({}));
     const { tools } = await client.listTools();
 
-    expect(tools).toHaveLength(26);
+    expect(tools).toHaveLength(28);
     for (const tool of tools) {
       expect(tool.name).toMatch(/^garmin_[a-z0-9_]+$/);
       expect(tool.description?.length ?? 0).toBeGreaterThan(80);
@@ -242,6 +249,7 @@ describe('validation before calling Garmin', () => {
     ['garmin_get_hydration', { startDate: '2026-09-01', endDate: '2026-10-02' }, /at most 31 days/],
     ['garmin_get_daily_summaries', { startDate: '2025-10-23', endDate: '2026-10-23' }, /at most 365 days.*366 days/],
     ['garmin_get_weight_entries', { startDate: '2026-10-10', endDate: '2026-10-01' }, /before the start date/],
+    ['garmin_get_vo2_max', { startDate: '2026-10-10', endDate: '2026-10-01' }, /before the start date/],
     ['garmin_search_activities', { upperLatitude: 50 }, /all four bounds/],
   ];
 

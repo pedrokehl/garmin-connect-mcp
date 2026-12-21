@@ -32,11 +32,15 @@ export const searchActivities = jsonTool({
     activityType: z
       .string()
       .optional()
-      .describe('Parent activity type key, e.g. running, cycling, swimming, walking, hiking, fitness_equipment, diving. Must be a parent type, not a subtype.'),
+      .describe(
+        'Parent activity type key, e.g. running, cycling, swimming, walking, hiking, fitness_equipment, diving. Must be a parent type, not a subtype; call garmin_get_activity_types to list valid keys.',
+      ),
     activitySubType: z
       .string()
       .optional()
-      .describe('Activity subtype key, e.g. trail_running or treadmill_running (with activityType=running), road_cycling or indoor_cycling (with activityType=cycling).'),
+      .describe(
+        'Activity subtype key, e.g. trail_running or treadmill_running (with activityType=running), road_cycling or indoor_cycling (with activityType=cycling). Call garmin_get_activity_types to list valid keys.',
+      ),
     excludedActivitySubType: z.array(z.string()).optional().describe('Subtype keys to exclude, e.g. ["treadmill_running"].'),
     eventType: z
       .string()
@@ -187,4 +191,15 @@ export function safeFilename(name: string | undefined, fallback: string): string
   return cleaned && cleaned !== '.' && cleaned !== '..' ? cleaned : fallback;
 }
 
-export const activityTools = [searchActivities, getActivity, getActivityWorkouts, downloadActivityFile];
+export const getActivityTypes = jsonTool({
+  name: 'garmin_get_activity_types',
+  title: 'Get activity types',
+  endpoint: 'GET /activity-service/activity/activityTypes/simple',
+  description:
+    'List all Garmin-supported activity types in a simplified format: an array of objects with `key` and an optional `parent` linking subtypes to their parent category. ' +
+    'Use this to discover valid `activityType` (parent keys only), `activitySubType` and `excludedActivitySubType` filters for garmin_search_activities.',
+  inputSchema: z.object({}),
+  request: () => ({ path: '/activity-service/activity/activityTypes/simple' }),
+});
+
+export const activityTools = [getActivityTypes, searchActivities, getActivity, getActivityWorkouts, downloadActivityFile];
