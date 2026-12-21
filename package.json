@@ -17,7 +17,7 @@
     "url": "git+https://github.com/pedrokehl/garmin-connect-mcp.git"
   },
   "bugs": "https://github.com/pedrokehl/garmin-connect-mcp/issues",
-  "author": "Pedro Kehl <pedrokehl@hotmail.com>",
+  "author": "Pedro Kehl",
   "license": "MIT",
   "type": "module",
   "engines": {

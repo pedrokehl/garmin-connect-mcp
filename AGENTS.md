@@ -47,17 +47,17 @@ The tool context is created **once per process** so the 24h Garmin token survive
 
 ## Commands
 
-| Task | Command |
-|---|---|
-| Install | `npm install` (also builds, through `prepare`) |
-| Build | `npm run build` (tsc → `dist/`) |
+| Task                         | Command                                                                                                                                                                                                                                                                                         |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install                      | `npm install` (also builds, through `prepare`)                                                                                                                                                                                                                                                  |
+| Build                        | `npm run build` (tsc → `dist/`)                                                                                                                                                                                                                                                                 |
 | Vercel build check (offline) | Create a git-ignored `.vercel/project.json` containing `{"projectId":"local","orgId":"local","settings":{"framework":null}}`, then run `npx vercel build`. It must print `Build completed successfully`. This does **not** run the production type-check described under "Stay on TypeScript 6" |
-| Typecheck | `npm run typecheck` |
-| Unit/integration tests | `npm test` (vitest, Garmin fully mocked, no network) |
-| Run stdio from source | `GARMIN_API_KEY=… npm run dev` |
-| MCP Inspector | `npm run inspector`, or a headless schema check: `npx @modelcontextprotocol/inspector --cli --strict -e GARMIN_API_KEY=x node dist/src/stdio.js --method tools/list`, which must print no warnings |
-| Live smoke test | `npm run smoke` (needs a real key in `.env`; prints shapes only) |
-| HTTP locally | `npx vercel dev` → `http://localhost:3000/mcp` |
+| Typecheck                    | `npm run typecheck`                                                                                                                                                                                                                                                                             |
+| Unit/integration tests       | `npm test` (vitest, Garmin fully mocked, no network)                                                                                                                                                                                                                                            |
+| Run stdio from source        | `GARMIN_API_KEY=… npm run dev`                                                                                                                                                                                                                                                                  |
+| MCP Inspector                | `npm run inspector`, or a headless schema check: `npx @modelcontextprotocol/inspector --cli --strict -e GARMIN_API_KEY=x node dist/src/stdio.js --method tools/list`, which must print no warnings                                                                                              |
+| Live smoke test              | `npm run smoke` (needs a real key in `.env`; prints shapes only)                                                                                                                                                                                                                                |
+| HTTP locally                 | `npx vercel dev` → `http://localhost:3000/mcp`                                                                                                                                                                                                                                                  |
 
 Always run `npm run typecheck && npm test` before committing.
 
@@ -128,4 +128,3 @@ Tool descriptions are the product: the model chooses tools from them. Each descr
 - **Node version:** `engines.node` is bounded (`>=22 <27`) so Vercel doesn't silently move to a new Node major. Raise the upper bound only after testing that version.
 - **Vercel entrypoint names:** never add a file named `server.*`, `app.*`, `index.*` or `main.*` at the repo root or in `src/`. Vercel uses those names to detect a Node server project and would run that file instead of `api/mcp.ts`. `vercel.json` also pins `"framework": null`. Both are enforced by `test/portability.test.ts`.
 - **Style:** TypeScript strict, ESM with `.js` import suffixes, 2-space indent, single quotes. Match the surrounding code.
-- **Git:** commits in this repo use the author email `pedrokehl@hotmail.com`. It is set in the repo-local git config; don't change it. Don't add `Co-Authored-By` or any other AI attribution trailer. Keep commits small and focused, with an imperative subject line.
