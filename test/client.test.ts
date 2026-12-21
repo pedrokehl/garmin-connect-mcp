@@ -23,13 +23,13 @@ describe('GarminClient.getJson', () => {
     expect(call?.url).toBe(`${BASE_URL}/userprofile-service/userprofile/settings`);
   });
 
-  it('puts a timeout on every request to Garmin', async () => {
-    const signals: (AbortSignal | null | undefined)[] = [];
+  it('puts a timeout and disables redirects on every request to Garmin', async () => {
+    const inits: (RequestInit | undefined)[] = [];
     const tokens = new TokenManager({
       apiKey: 'k',
       baseUrl: BASE_URL,
       fetch: (async (_url: string, init?: RequestInit) => {
-        signals.push(init?.signal);
+        inits.push(init);
         return new Response(makeJwt(Math.floor(Date.now() / 1000) + 86_400));
       }) as typeof fetch,
     });
@@ -37,15 +37,18 @@ describe('GarminClient.getJson', () => {
       baseUrl: BASE_URL,
       tokens,
       fetch: (async (_url: string, init?: RequestInit) => {
-        signals.push(init?.signal);
+        inits.push(init);
         return json({});
       }) as typeof fetch,
     });
 
     await client.getJson('/x');
 
-    expect(signals).toHaveLength(2);
-    for (const signal of signals) expect(signal).toBeInstanceOf(AbortSignal);
+    expect(inits).toHaveLength(2);
+    for (const init of inits) {
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      expect(init?.redirect).toBe('error');
+    }
   });
 
   it('maps 204 No Content to noData', async () => {

@@ -87,6 +87,7 @@ export class GarminClient {
     const token = await this.tokens.getToken();
     const response = await this.fetchFn(url, {
       method: 'GET',
+      redirect: 'error',
       headers: { Accept: accept, Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(GARMIN_TIMEOUT_MS),
     });

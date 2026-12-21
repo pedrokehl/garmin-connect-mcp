@@ -101,7 +101,11 @@ export function createHttpHandler(options: HttpHandlerOptions = {}): (request: R
         return jsonError(500, `Server not configured: ${message}`);
       }
     }
-    return mcp.fetch(request);
+    // Health data must not be stored by HTTP caches. Preserve the streaming response.
+    const response = await mcp.fetch(request);
+    const headers = new Headers(response.headers);
+    headers.set('cache-control', 'private, no-store');
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   };
 }
 
@@ -121,6 +125,6 @@ async function isAuthorized(
 function jsonError(status: number, message: string, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify({ error: message }), {
     status,
-    headers: { 'content-type': 'application/json', ...headers },
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers },
   });
 }

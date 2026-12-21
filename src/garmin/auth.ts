@@ -69,6 +69,7 @@ export class TokenManager {
   private async exchange(): Promise<AccessToken> {
     const response = await this.fetchFn(this.baseUrl + TOKEN_PATH, {
       method: 'POST',
+      redirect: 'error',
       headers: { Accept: '*/*', Authorization: `ApiKey ${this.apiKey}` },
       signal: AbortSignal.timeout(GARMIN_TIMEOUT_MS),
     });

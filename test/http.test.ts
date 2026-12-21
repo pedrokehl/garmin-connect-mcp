@@ -50,7 +50,26 @@ describe('HTTP auth', () => {
     const response = await handle(listTools());
     expect(response.status).toBe(401);
     expect(response.headers.get('www-authenticate')).toMatch(/^Bearer/);
+    expect(response.headers.get('cache-control')).toBe('no-store');
     expect(garmin.calls).toHaveLength(0);
+  });
+
+  it('marks MCP responses private, no-store so health data is not cached', async () => {
+    const { handle } = handler();
+    const response = await handle(
+      new Request(URL_, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          'mcp-protocol-version': '2025-06-18',
+          authorization: `Bearer ${TOKEN}`,
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
   });
 
   it('returns 401 with the wrong bearer token', async () => {
