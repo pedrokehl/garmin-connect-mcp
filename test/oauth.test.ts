@@ -463,6 +463,7 @@ describe('end to end with the MCP SDK OAuth client', () => {
       handle(input instanceof Request ? input : new Request(input, init));
 
     let tokens: Awaited<ReturnType<OAuthClientProvider['tokens']>>;
+    let discoveryState: Awaited<ReturnType<NonNullable<OAuthClientProvider['discoveryState']>>>;
     let verifier = '';
     let authorizationUrl: URL | undefined;
     const provider: OAuthClientProvider = {
@@ -480,6 +481,8 @@ describe('end to end with the MCP SDK OAuth client', () => {
       redirectToAuthorization: (url) => void (authorizationUrl = url),
       saveCodeVerifier: (value) => void (verifier = value),
       codeVerifier: () => verifier,
+      saveDiscoveryState: (value) => void (discoveryState = value),
+      discoveryState: () => discoveryState,
     };
 
     const transport = new StreamableHTTPClientTransport(new URL(`${ORIGIN}/mcp`), { authProvider: provider, fetch: fetchViaHandler });
